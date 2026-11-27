@@ -6,7 +6,7 @@ Sort 329 objects across ten illustrated rooms in a coastal post office. Pack ite
 
 ## Play
 
-Choose a room in the Route Book. Hold an exposed object to highlight its edges, then release to collect it. In rooms 2 through 10, pinch or use the mouse wheel to zoom and drag to look around. Later rooms add numbered keys and seals, paired items and orders that need a first sample. Room completions and stamps are saved in your browser.
+Choose a room in the Route Book. Hold an exposed object to highlight its edges, then release to collect it. In rooms 2 through 10, pinch or use the mouse wheel to zoom and drag to look around. Tap a sealed item to highlight its key. Paired items travel together once both are free. Some orders need a first sample. Room completions and stamps are saved in your browser.
 
 ## Run or edit the game
 

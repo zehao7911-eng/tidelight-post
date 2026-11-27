@@ -24,7 +24,7 @@ const themes:Theme[]=[
    [216,732,67,'on the near stripe of the rug'],
    [275,683,65,'on the right of the striped rug']
   ]},
- {id:4,title:'Sail Loft',brief:'Uncover both items with the same pair number. Tap either to collect both.',categories:['Spools','Fabric','Buttons','Shears','Pins','Tapes'],
+ {id:4,title:'Sail Loft',brief:'Uncover both items in a pair. Tap either one to collect them together.',categories:['Spools','Fabric','Buttons','Shears','Pins','Tapes'],
   names:['Camellia Spool','Teal Spool','Ochre Fabric','Sea Salt Fabric','Celadon Button','Crimson Button','Bronze Shears','Blue Shears','Berry Pincushion','Amber Needle Case','Ivory Tape Measure','Mist Blue Tape'],flat:[1,2,3,5],
   anchors:[
    [51,522,43,'on the lower bolt shelf'],

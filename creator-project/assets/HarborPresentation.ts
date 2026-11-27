@@ -49,21 +49,18 @@ export function paperIcon(c:C,id:number,x:number,y:number,width:number){
 }
 
 export function roomTip(c:C,message:string){
- c.save();c.font='600 14px '+uiFont;
+ c.save();c.font='600 13px '+uiFont;
  const lines:string[]=[];
  let current='';
  for(const word of message.trim().split(/\s+/)){
   const candidate=current?current+' '+word:word;
-  if(current&&c.measureText(candidate).width>353){lines.push(current);current=word}
+  if(current&&c.measureText(candidate).width>382){lines.push(current);current=word}
   else current=candidate;
  }
  if(current)lines.push(current);
  if(!lines.length){c.restore();return}
- const w=Math.min(392,Math.max(148,...lines.map(s=>c.measureText(s).width+30)));
- const h=12+lines.length*19,top=709-h;
- box(c,(420-w)/2,top+2,w,h,12,'#7154416b');
- box(c,(420-w)/2,top,w,h,12,'#fff8eafa','#967661',1.3);
- lines.forEach((s,i)=>fittedText(c,s,210,top+6+(i+.5)*19,14,w-30,'#644435'));
+ const spacing=Math.min(15,32/lines.length);
+ lines.forEach((s,i)=>fittedText(c,s,210,737+(i-(lines.length-1)/2)*spacing,Math.min(13,spacing),382,'#644435',600));
  c.restore();
 }
 

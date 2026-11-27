@@ -5,7 +5,7 @@ import {supports,parcelFront,behindParcelFront} from "./HarborSurfaces";
 import {Round,items,paintOrder,categories,quotas,Item,Move} from './Level';
 import {RoomCamera,bindRoomInput} from './RoomCamera';
 import {campaign,RoomDefinition} from './Campaign';
-import {routeAt,routeBook,pieceTag} from './RouteBook';
+import {routeAt,routeBook} from './RouteBook';
 import {guideHand,confetti,homeDesk,awardCard,harborLanterns,roomTip,paperIcon,roomPaper,sampleCaption} from './HarborPresentation';
 import {box,text,fittedText,uiFont} from './Illustration';
 import {PickHalo,HaloState} from './PickHalo';
@@ -30,7 +30,7 @@ export class HarborGame extends Component {
  private traySlides=new Map<number,{x:number;start:number}>();
  private level=1;private recommended=1;private done=new Set<number>();
  private definition:RoomDefinition=campaign[0];private mapReturn:Mode='home';private busyUntil=0;
- private flashIds:number[]=[];private flashUntil=0;private tags:{x:number;y:number;halfWidth:number;id:number}[]=[];
+ private flashIds:number[]=[];private flashUntil=0;
  private ribbon:{a:number;b:number;until:number}|null=null;
  private pieces=items;private order=paintOrder;private labels=categories;private targets=quotas;
  private first!:Art;private camera=new RoomCamera(roomOffset);private unbindInput?:()=>void;
@@ -84,7 +84,7 @@ export class HarborGame extends Component {
   if(query.get('open')==='route'){this.mode='map';this.mapReturn=this.done.size?'home':'play';this.noteEnd=0}
   else {
    const target=Number(query.get('room'));
-   if(target===1){this.mode='play';this.message(this.definition.brief,4)}
+   if(target===1){this.mode='play';this.noteEnd=0}
    else if(campaign.some(r=>r.id===target))await this.enterLevel(target);
   }
   this.draw();
@@ -112,11 +112,11 @@ export class HarborGame extends Component {
  private restart(){
   this.camera.reset();this.gestureHint=true;
   this.round=new Round(this.pieces,this.targets,this.definition.queues,this.definition.gates,this.definition.pairs,this.definition.leads);
-  this.busyUntil=0;this.flashIds=[];this.flashUntil=0;this.tags=[];this.ribbon=null;
+  this.busyUntil=0;this.flashIds=[];this.flashUntil=0;this.ribbon=null;
   this.pressed=null;this.rejected=null;this.laneImpact=[-10,-10];this.slotImpact=Array(5).fill(-10);
   this.mode='play';this.flights=[];this.trayView=[];this.seals=[];this.traySlides.clear();
   this.numbers=this.targets.map(()=>0);this.shown=[0,1];this.landed=0;this.idle=0;
-  this.message(this.definition.brief,this.level<=2?4:6);this.dirty=true;
+  this.noteEnd=0;this.dirty=true;
  }
  private claim(){
   this.postage+=20;this.done.add(this.level);
@@ -148,10 +148,9 @@ export class HarborGame extends Component {
  private pieceAt(x:number,y:number){
   if(!this.camera.contains(x,y))return null;
   const p=this.camera.toWorld(x,y);
-  const mark=this.tags.find(t=>Math.abs(t.x-p.x)<t.halfWidth&&Math.abs(t.y-p.y)<7);
   for(let k=this.order.length-1;k>=0;k--){
    const it=this.order[k];
-   if(this.round.remaining.has(it.id)&&(mark?mark.id===it.id:this.hit(it,p.x,p.y)))return it;
+   if(this.round.remaining.has(it.id)&&this.hit(it,p.x,p.y))return it;
   }
   return null;
  }
@@ -406,19 +405,14 @@ export class HarborGame extends Component {
   if(this.level===1){supports(c);drawFixtureBase(c)}
   for(const it of this.order)this.drawRoomPiece(it,hint?.id);
   if(this.level===1){drawFixtureFront(c,this.room);parcelFront(c)}
-  if(hint&&tutorial){
-   guideHand(c,hint.x+10,hint.y+4,this.time);
-   const label='Tap the '+hint.name.toLowerCase()+'.';
-   c.font='650 14px '+uiFont;
-   const width=Math.min(W-20,Math.ceil(c.measureText(label).width)+28);
-   const bx=Math.max(10,Math.min(W-width-10,hint.x-width/2));
-   const by=hint.y<370?hint.y+42:hint.y-72;
-   box(c,bx,by+3,width,34,15,'#6e5a43aa');
-   box(c,bx,by,width,34,15,'#fff3cc','#9b7956',1.4);
-   text(c,label,bx+width/2,by+17,14,'#64513c',650);
-  }
+  if(hint&&tutorial)guideHand(c,hint.x+10,hint.y+4,this.time);
   for(const f of this.flights)if(f.fromRoom&&f.move.lane>=0)pickupCheck(c,f.x,f.y,this.time-f.start);
-  this.drawTags();
+  if(this.ribbon&&this.ribbon.until>this.time){
+   const a=this.pieces[this.ribbon.a],b=this.pieces[this.ribbon.b];
+   c.save();c.globalAlpha=Math.min(.82,(this.ribbon.until-this.time)*3);
+   c.lineWidth=2.2;c.lineCap='round';c.setLineDash([4,4]);c.strokeStyle='#efdf9b';
+   c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-28,b.x,b.y);c.stroke();c.restore();
+  }
   if(this.level===10)harborLanterns(c,this.numbers.map((n,i)=>n===this.targets[i]),this.time);
   this.camera.end(c);
   if(this.level===2&&this.gestureHint&&this.idle<5&&!this.flights.length&&this.mode==='play'){
@@ -443,7 +437,6 @@ export class HarborGame extends Component {
    if(cat<0){this.uiIcon(30,x+30,104,34);text(c,'Sealed',x+83,105,16,mint);c.restore();continue}
    const lead=this.round.leads[cat],hasLead=lead!==undefined&&this.numbers[cat]===0;
    const sample=hasLead?this.pieces[lead]:this.pieces.find(it=>it.cat===cat)!;this.sticker(sample.id,x+27,97,40);
-   if(hasLead)pieceTag(c,x+24,86,'First','#967118');
    fittedText(c,this.labels[cat],x+53,88,16,77,'#614737',700,'left');
    const pop=age>=0&&age<.25?1+.34*Math.sin(Math.PI*age/.25):1;
    c.save();c.translate(x+68,106);c.scale(pop,pop);text(c,this.numbers[cat]+' / '+this.targets[cat],-15,0,13,'#856852',700,'left');c.restore();
@@ -455,13 +448,15 @@ export class HarborGame extends Component {
   c.fillStyle='#fff7ed';c.fillRect(0,714,W,H-714);
   c.fillStyle='#a5856f';c.fillRect(0,714,W,1.5);c.fillStyle='#e6cfc0';c.fillRect(0,717,W,2);
   const samples=this.orderSamples();
-  text(c,samples.length?'On the orders':'Holding Tray',23,737,16,'#674b3c',750,'left');
-  if(samples.length)text(c,'Tray 0/5',138,737,12,'#847165',600,'left');
-  const delivered=this.landed+' / '+this.pieces.length;
-  text(c,'Packed',241,737,12,'#735e50',650,'right');
-  box(c,249,734,90,6,3,'#e5d7c6');
-  if(this.landed)box(c,249,734,90*this.landed/this.pieces.length,6,3,'#8fae96');
-  text(c,delivered,397,737,14,'#695242',700,'right');
+  if(this.mode==='play'&&this.time<this.noteEnd)roomTip(c,this.note);
+  else{
+   text(c,samples.length?'On the orders':'Holding Tray',23,737,16,'#674b3c',750,'left');
+   if(samples.length)text(c,'Tray 0/5',138,737,12,'#847165',600,'left');
+   text(c,'Packed',241,737,12,'#735e50',650,'right');
+   box(c,249,734,90,6,3,'#e5d7c6');
+   if(this.landed)box(c,249,734,90*this.landed/this.pieces.length,6,3,'#8fae96');
+   text(c,this.landed+' / '+this.pieces.length,397,737,14,'#695242',700,'right');
+  }
   for(let i=0;i<5;i++){
    const x=this.slotX(i),warning=i===4&&this.trayView.length===4;
    if(samples.length){
@@ -503,37 +498,9 @@ export class HarborGame extends Component {
    this.icon(f.piece,0,0,width,0,true,this.assets,toBag?.85*(1-smooth(t/.62)):.30*(1-smooth(t/.26)));
    c.restore();
   }
-  if(this.mode==='play'&&this.time<this.noteEnd&&(!tutorial||this.note!==this.definition.brief))roomTip(c,this.note);
   if(this.mode==='celebrate'){c.fillStyle='#173a423d';c.fillRect(0,0,W,H);confetti(c,this.time-this.phaseAt)}
   else if(this.mode!=='play')this.overlay();
   this.tex.uploadData(this.screen);
- }
- private drawTags(){
-  this.tags=[];
-  if(this.level<3)return;
-  const c=this.c,def=this.definition;
-  if(this.ribbon&&this.ribbon.until>this.time){
-   const a=this.pieces[this.ribbon.a],b=this.pieces[this.ribbon.b];
-   c.save();c.globalAlpha=Math.min(.82,(this.ribbon.until-this.time)*3);
-   c.lineWidth=2.2;c.lineCap='round';c.setLineDash([4,4]);c.strokeStyle='#efdf9b';
-   c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-28,b.x,b.y);c.stroke();c.restore();
-  }
-  for(const piece of this.order){
-   if(!this.round.remaining.has(piece.id))continue;
-   const x=Math.min(405,Math.max(14,piece.x+piece.width*.22)),y=Math.max(224,piece.y-piece.width*.22);
-   if(this.round.covering(piece.id))continue;
-   const gate=def.gates?.findIndex(g=>g.item===piece.id&&this.round.remaining.has(g.key))??-1;
-   const key=def.gates?.findIndex(g=>g.key===piece.id&&this.round.remaining.has(g.item))??-1;
-   const pair=def.pairs?.findIndex(p=>p.includes(piece.id))??-1;
-   const first=this.round.active.includes(piece.cat)&&this.round.leadPending(piece.cat)&&this.round.leads[piece.cat]===piece.id;
-   let badge;
-   if(gate>=0)badge=pieceTag(c,x,y,'Seal '+(gate+1),'#9f5c42');
-   else if(key>=0)badge=pieceTag(c,x,y,'Key '+(key+1),'#8a6f36');
-   else if(first)badge=pieceTag(c,x,y,'First','#967118');
-   else if(pair>=0)badge=pieceTag(c,x,y,'Pair '+(pair+1),'#507d77');
-   else continue;
-   this.tags.unshift({...badge,id:piece.id});
-  }
  }
  private overlay(){
   const c=this.c;c.fillStyle='#162e32aa';c.fillRect(0,0,W,H);

@@ -1,4 +1,4 @@
-import {box,fittedText,text,uiFont} from './Illustration';
+import {box,fittedText,text} from './Illustration';
 import type {RoomDefinition} from './Campaign';
 
 const lesson=['Sorting','Zoom & pan','Keys & seals','Paired items','Deep stacks','Locks & pairs','Key chains','First items','Crossed orders','Festival finale'];
@@ -39,12 +39,4 @@ export function routeBook(c:CanvasRenderingContext2D,rooms:RoomDefinition[],done
  text(c,'Choose a stop to play.',210,773,15,'#7e694e',550);
 }
 
-export function pieceTag(c:CanvasRenderingContext2D,x:number,y:number,label:string,fill:string){
- c.font='750 9px '+uiFont;
- const halfWidth=Math.ceil(c.measureText(label).width/2)+4;
- const center=Math.max(halfWidth+1,Math.min(419-halfWidth,x));
- box(c,center-halfWidth,y-7,halfWidth*2,14,4,fill,'#f8ecd1',1);
- text(c,label,center,y,9,'#fff8e6',750);
- return {x:center,y,halfWidth};
-}
 

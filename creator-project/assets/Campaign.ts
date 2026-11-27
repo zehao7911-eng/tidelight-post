@@ -19,8 +19,8 @@ export const campaign:RoomDefinition[]=[
 
 for(const room of campaign){
  if(room.id<8||room.leads)continue;
- // The first tagged delivery is visible before its order opens. It can also be reserved in the tray.
- // Select distinct piles away from gates and paired pieces, so every mark has a readable meaning.
+ // First samples can be reserved in the tray before their order opens.
+ // Keep them distinct from keys, sealed pieces and paired pieces.
  const restricted=new Set([...(room.gates??[]).flatMap(g=>[g.key,g.item]),...(room.pairs??[]).flat()]);
  const cats=room.id===8?[1]:room.id===9?[0,2]:[0,1,2];
  room.leads={};
