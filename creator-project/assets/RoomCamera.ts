@@ -11,6 +11,7 @@ const midpoint = (a: Position, b: Position) => ({ x: (a.x + b.x) / 2, y: (a.y + 
 
 /** All positions use the board's 420 × 840 space with y increasing downward. */
 export class RoomCamera {
+    constructor(private readonly screenOffsetY = 0) {}
     private scale = 1;
     private tx = 0;
     private ty = 0;
@@ -21,7 +22,8 @@ export class RoomCamera {
     mayTap(id: number): boolean { return this.pointers.get(id)?.mayTap === true; }
 
     contains(x: number, y: number): boolean {
-        return x >= bounds.left && x <= bounds.right && y >= bounds.top && y < bounds.bottom;
+        const boardY = y - this.screenOffsetY;
+        return x >= bounds.left && x <= bounds.right && boardY >= bounds.top && boardY < bounds.bottom;
     }
 
     reset(): void {
@@ -36,20 +38,20 @@ export class RoomCamera {
     }
 
     toWorld(x: number, y: number): Position {
-        return { x: (x - this.tx) / this.scale, y: (y - this.ty) / this.scale };
+        return { x: (x - this.tx) / this.scale, y: (y - this.screenOffsetY - this.ty) / this.scale };
     }
 
     toScreen(x: number, y: number): Position {
-        return { x: x * this.scale + this.tx, y: y * this.scale + this.ty };
+        return { x: x * this.scale + this.tx, y: y * this.scale + this.ty + this.screenOffsetY };
     }
 
     /** The clip is defined in screen space before the room transform. */
     begin(c: CanvasRenderingContext2D): void {
         c.save();
         c.beginPath();
-        c.rect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+        c.rect(bounds.left, bounds.top + this.screenOffsetY, bounds.right - bounds.left, bounds.bottom - bounds.top);
         c.clip();
-        c.translate(this.tx, this.ty);
+        c.translate(this.tx, this.ty + this.screenOffsetY);
         c.scale(this.scale, this.scale);
     }
 
@@ -59,7 +61,7 @@ export class RoomCamera {
         this.scale = clamp(scale, 1, 2.5);
         const extra = 1 - this.scale;
         this.tx = clamp(screen.x - anchor.x * this.scale, bounds.right * extra, bounds.left * extra);
-        this.ty = clamp(screen.y - anchor.y * this.scale, bounds.bottom * extra, bounds.top * extra);
+        this.ty = clamp(screen.y - this.screenOffsetY - anchor.y * this.scale, bounds.bottom * extra, bounds.top * extra);
     }
 
     wheel(x: number, y: number, scrollY: number): boolean {

@@ -1,8 +1,8 @@
 import {Item} from './Level';
 type C=CanvasRenderingContext2D;
 type Point=[number,number];
-const drawerPanel:Point[]=[[281,522],[344,542],[344,572],[281,551]];
-const dx=-41,dy=29;
+const drawerPanel:Point[]=[[270,529],[357,554],[357,576],[270,552]];
+const dx=-28,dy=24;
 const drawerFront=drawerPanel.map(([x,y])=>[x+dx,y+dy] as Point);
 function outline(c:C,points:Point[]){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}
 function fill(c:C,points:Point[],paint:string,edge=''){outline(c,points);c.fillStyle=paint;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=1;c.stroke()}}
@@ -11,31 +11,30 @@ function ellipse(c:C,x:number,y:number,rx:number,ry:number,paint:string){
 }
 export function drawFixtureBase(c:C){
  // The drawer runners follow the depth direction of the original painted cabinet.
- fill(c,drawerPanel,'#654025');
- fill(c,[[281,522],[344,542],[303,571],[240,551]],'#bf824e','#86512e');
- fill(c,[[281,522],[344,542],[344,551],[281,531]],'#925b34');
- fill(c,[[281,531],[338,548],[302,570],[246,550]],'#ddaa71');
- fill(c,[[344,542],[344,565],[303,594],[303,571]],'#bd7e48','#89552f');
- fill(c,[[344,540],[347,542],[305,573],[302,571]],'#e8b979','#a57643');
- fill(c,[[281,521],[284,523],[243,552],[240,550]],'#eec288','#a57643');
+ fill(c,drawerPanel,'#725744');
+ fill(c,[[270,529],[357,554],[329,578],[242,553]],'#c58e63','#765642');
+ fill(c,[[270,529],[357,554],[357,563],[270,538]],'#ac825d');
+ fill(c,[[270,537],[350,560],[327,576],[248,553]],'#eecba0');
+ fill(c,[[357,554],[357,576],[329,600],[329,578]],'#bd906b','#765642');
+ fill(c,[[357,553],[359,554],[331,579],[328,578]],'#f9dda8','#946d49');
+ fill(c,[[269,529],[272,529],[244,554],[241,553]],'#f9dda8','#946d49');
  // A stable base and a dark, open ellipse make the depth of the pen pot legible.
- ellipse(c,351,487,15,4,'#885c3b60');ellipse(c,351,464,12,4.6,'#a66c43');
- ellipse(c,351,464,10.2,3.2,'#4c5143');
+ ellipse(c,351,494,14,3,'#885c3b49');ellipse(c,351,471,12,4.6,'#795943');
+ ellipse(c,351,471,10.2,3.2,'#544c48');
 }
-function cupPath(){const p=new Path2D();p.moveTo(339,464);p.bezierCurveTo(340,469,361,469,363,464);
- p.lineTo(361,483);p.bezierCurveTo(358,489,344,488,341,483);p.closePath();return p}
+function cupPath(){return new Path2D('M339 471 C340 476 361 476 363 471 L361 490 C358 496 344 495 341 490 Z')}
 // Apertures trace the inner edges in room.jpg, in the 420 x 840 game coordinates.
 function region(vertices:Point[]):Path2D {
  const p=new Path2D();vertices.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;
 }
 const shelfOpenings:Record<number,Path2D>={
-  14:new Path2D('M321 333 Q322 317 341 308 L390 311 L391 341 L321 336 Z'),
-  16:region([[212,359],[236,362],[236,382],[212,379]]),
-  8:region([[242,364],[273,367],[273,387],[242,383]]),
-  18:region([[357,378],[390,382],[390,404],[357,400]])
+  14:region([[361,353],[369,332],[381,326],[399,330],[392,348],[390,372],[361,366]]),
+  16:region([[278,392],[284,375],[294,365],[322,369],[315,390],[312,408],[278,402]]),
+  8:region([[318,404],[323,383],[335,373],[358,378],[352,394],[350,416],[317,408]]),
+  18:region([[356,408],[361,389],[372,384],[391,387],[386,427],[355,419]])
 };
-const drawerInterior=region([[244,549],[282,523],[341,542],[302,568]]);
-const arm=new Path2D('M7 566 Q11 560 18 565 C25 572 40 577 55 583 Q69 588 70 599 L70 608 Q71 613 67 615 C65 626 70 635 71 643 L58 650 C56 635 53 626 54 615 L53 605 Q50 598 38 595 L18 587 Q11 585 9 582 Z');
+const drawerInterior=region([[242,553],[270,530],[356,554],[329,577]]);
+const arm=new Path2D('M25 575 Q26 566 37 571 Q52 575 62 585 Q68 588 68 600 L68 627 L75 631 L75 636 L56 640 Q54 625 53 612 L52 599 Q35 594 28 585 Z');
 const penPot=cupPath();
 function minus(foreground:Path2D):Path2D {
  const path=new Path2D();path.rect(-100,-100,620,1040);path.addPath(foreground);return path;
@@ -56,13 +55,13 @@ export function hiddenByFixture(c:C,it:Item,x:number,y:number) {
 }
 
 export function drawFixtureFront(c:C,room:HTMLCanvasElement){
- c.save();const glaze=c.createLinearGradient(339,0,363,0);
- glaze.addColorStop(0,'#497764');glaze.addColorStop(.28,'#a6c3a0');glaze.addColorStop(.55,'#80a68c');glaze.addColorStop(1,'#48776a');
- c.fillStyle=glaze;c.fill(penPot);c.strokeStyle='#705b40';c.lineWidth=.8;c.stroke(penPot);
- c.beginPath();c.moveTo(340,466);c.bezierCurveTo(346,470,358,470,362,466);c.strokeStyle='#f4d59d';c.lineWidth=1.7;c.stroke();
- c.beginPath();c.moveTo(344,470);c.quadraticCurveTo(343,476,345,481);c.strokeStyle='#d3dfb9';c.lineWidth=1.2;c.stroke();
+ c.save();
+ c.fillStyle='#94bcb0';c.fill(penPot);c.strokeStyle='#795943';c.lineWidth=1.1;c.stroke(penPot);
+ c.beginPath();c.moveTo(340,473);c.bezierCurveTo(346,477,358,477,362,473);c.strokeStyle='#f9dda4';c.lineWidth=1.7;c.stroke();
+ c.beginPath();c.moveTo(344,477);c.quadraticCurveTo(343,483,345,488);c.strokeStyle='#d9e9c2';c.lineWidth=1.2;c.stroke();
+ ellipse(c,353,485,2.5,2.5,'#f9d89a');
  c.save();outline(c,drawerFront);c.clip();c.drawImage(room,dx,dy,420,840);c.restore();
- c.beginPath();c.moveTo(240,551);c.lineTo(303,571);c.strokeStyle='#f4c68e';c.lineWidth=2;c.stroke();
+ c.beginPath();c.moveTo(242,553);c.lineTo(329,578);c.strokeStyle='#f4ce96';c.lineWidth=1.8;c.stroke();
  c.restore();
 }
 // In-room art can rest flat, stand upright, or hang. Inventory art retains its readable shape.

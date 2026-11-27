@@ -10,9 +10,9 @@ function oval(c:C,x:number,y:number,rx:number,ry:number,angle:number,color:strin
 export function supports(c:C){
  c.save();
  // A tea plate follows the direction of the nearby desk edge.
- oval(c,145,454,40,11,.17,'#86563477');oval(c,144,451,40,12,.17,'#866b46');
- oval(c,144,449.5,39.5,11.7,.17,'#f7e6ba');oval(c,144,449,36,9.7,.17,'#629486');
- oval(c,144,449,33.8,8.2,.17,'#ffefd1');oval(c,144,449,29.3,6.6,.17,'#e7cfab');
+ oval(c,97,489,26,7,-.20,'#86563455');oval(c,96,487,26,8,-.20,'#765444');
+ oval(c,96,486,25,7.6,-.20,'#f9e8bf');oval(c,96,485,22.8,6,-.20,'#739b88');
+ oval(c,96,485,20.8,4.9,-.20,'#fff2d7');
  // Open parcel: floor shadow, rear lip, inner walls and visible bottom.
  oval(c,233,717,91,22,.08,'#70502f55');
  face(c,[[142,680],[254,653],[320,684],[202,715]],'#f1c18b','#875c40');

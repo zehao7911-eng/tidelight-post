@@ -2,6 +2,52 @@ import {box,fittedText,text,uiFont} from './Illustration';
 
 type C=CanvasRenderingContext2D;
 
+const cocoa='#624639';
+export const roomPaper=['#fdf1dd','#bdd7cf','#fccbba','#fbcad0','#c6e0f7','#cef0df','#d3e4b8','#fcc1b1','#9dc4e1','#d0a9d8'];
+
+export function sampleCaption(c:C,name:string,x:number){
+ c.font='650 10.5px '+uiFont;
+ if(c.measureText(name).width<=72){
+  text(c,name,x,821,10.5,'#745a49',650);
+  return;
+ }
+ const words=name.split(' ');
+ if(words.length===1){fittedText(c,name,x,821,10.5,72,'#745a49',650);return;}
+ let split=1,narrowest=Infinity;
+ for(let i=1;i<words.length;i++){
+  const width=Math.max(c.measureText(words.slice(0,i).join(' ')).width,c.measureText(words.slice(i).join(' ')).width);
+  if(width<narrowest){narrowest=width;split=i}
+ }
+ fittedText(c,words.slice(0,split).join(' '),x,816,10.5,72,'#745a49',650);
+ fittedText(c,words.slice(split).join(' '),x,828,10.5,72,'#745a49',650);
+}
+
+export function paperIcon(c:C,id:number,x:number,y:number,width:number){
+ c.save();c.translate(x,y);c.scale(width/40,width/40);
+ const detail=(path:string,fill='',stroke=cocoa,weight=1.9)=>{
+  const p=new Path2D(path);if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.lineCap='round';c.lineJoin='round';c.strokeStyle=stroke;c.lineWidth=weight;c.stroke(p)}
+ };
+ if(id===26||id===27){
+  box(c,-16,-14,32,30,9,'#c2a88d');box(c,-16,-16,32,30,9,'#fff7ec',cocoa,1.55);
+ }
+ if(id===26){
+  detail('M-9 -4 L-5 -4 L1 -9 Q2 -10 2 -8 L2 7 Q2 9 0 7 L-5 3 L-9 3 Z','#eba882');
+  detail('M5 -5 Q10 -1 5 4 M9 -8 Q17 -1 9 7','','#987263',1.65);
+ }else if(id===27){
+  box(c,-6.5,-8,4.5,14,1.8,'#90796b',cocoa,1.2);box(c,2,-8,4.5,14,1.8,'#90796b',cocoa,1.2);
+ }else if(id===28){
+  detail('M-6 -2 L-6 -6 C-6 -14 6 -14 6 -6 L6 -2','','#876653',2.7);
+  box(c,-10,-3,20,15,3,'#e7cda1',cocoa,1.7);detail('M0 2 v4','',cocoa,2);
+ }else if(id===29){
+  detail('M-15 -9 Q-7 -13 0 -8 Q6 -12 14 -10 L14 10 Q6 8 0 12 Q-7 8 -15 10 Z','#a5c5b7');
+  detail('M-12 -11 Q-5 -13 0 -8 Q6 -13 11 -12 L11 7 Q5 7 0 10 Q-6 6 -12 8 Z','#fff1cf',cocoa,1.3);
+  detail('M0 -7 v16 M3 -4 l6 -2 M-9 -5 l6 1','','#b5906c',1.2);
+ }else if(id===30){detail('M-11 0 l7 8 15 -17','','#5a8068',3.2)}
+ else{detail('M-13 -7 L12 -9 L14 7 L-11 10 Z','#fff1d4');detail('M-12 -6 L0 1 L11 -8','','#b77765',1.5)}
+ c.restore();
+}
+
 export function roomTip(c:C,message:string){
  c.save();c.font='600 14px '+uiFont;
  const lines:string[]=[];
@@ -14,9 +60,10 @@ export function roomTip(c:C,message:string){
  if(current)lines.push(current);
  if(!lines.length){c.restore();return}
  const w=Math.min(392,Math.max(148,...lines.map(s=>c.measureText(s).width+30)));
- const h=16+lines.length*19,top=769-h;
- box(c,(420-w)/2,top,w,h,14,'#293f3eeb');
- lines.forEach((s,i)=>fittedText(c,s,210,top+9+(i+.5)*19,14,w-30,'#fff4db'));
+ const h=12+lines.length*19,top=709-h;
+ box(c,(420-w)/2,top+2,w,h,12,'#7154416b');
+ box(c,(420-w)/2,top,w,h,12,'#fff8eafa','#967661',1.3);
+ lines.forEach((s,i)=>fittedText(c,s,210,top+6+(i+.5)*19,14,w-30,'#644435'));
  c.restore();
 }
 
@@ -47,14 +94,13 @@ function emblem(c:C,x:number,y:number,r:number){
 }
 
 export function homeDesk(c:C,scene:HTMLCanvasElement,postage:number,completed:number,recommended:number,title:string){
- c.fillStyle='#f7e7c7';c.fillRect(0,0,420,840);
- const sw=scene.width,sh=scene.height;c.drawImage(scene,0,sh*.255,sw,sh*.666,0,0,420,630);
- const fade=c.createLinearGradient(0,360,0,640);fade.addColorStop(0,'#54392c00');fade.addColorStop(1,'#58422c9c');c.fillStyle=fade;c.fillRect(0,360,420,270);
+ c.fillStyle='#f8edda';c.fillRect(0,0,420,840);
+ const sw=scene.width,sh=scene.height;c.drawImage(scene,0,sh*.255,sw,sh*.666,0,18,420,552);
  box(c,14,18,150,36,18,'#fff0cc','#96774e',1.4);emblem(c,35,36,12);
  fittedText(c,postage+(postage===1?' stamp':' stamps'),57,36,15,98,'#775635',700,'left');
  box(c,291,18,115,36,18,'#fff0cc','#96774e',1.4);text(c,'Route Book',348,36,14,'#655a3c',700);
- box(c,18,532,384,250,20,'#a87646');box(c,18,527,384,250,20,'#fff0ce','#ae8756',2);
- text(c,'Tidelight Post',210,565,26,'#4c4835',800);box(c,77,590,266,1,0,'#d4b589');
+ box(c,18,532,384,250,20,'#bea48b');box(c,18,527,384,250,20,'#fff8e9','#94755c',1.7);
+ text(c,'Tidelight Post',210,565,30,'#684a39',800,'center','Georgia');box(c,77,590,266,1,0,'#d4bda1');
  const nextStop='Stop '+String(recommended).padStart(2,'0')+' · '+title;
  fittedText(c,completed===10?'All ten stops complete!':nextStop,210,616,18,343,'#6b6248',700);
  box(c,63,656,294,51,14,'#3c665b');box(c,63,652,294,50,14,'#5a8d77','#507763',1.4);

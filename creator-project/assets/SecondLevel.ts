@@ -6,29 +6,29 @@ import type { Item } from './Level';
 type Piece = [sprite: number, name: string, dx: number, dy: number, width: number, degrees: number];
 type Pile = { surface: string; x: number; y: number; pieces: Piece[] };
 const piles: Pile[] = [
- {surface:'on the left side of the chest',x:48,y:486,pieces:[
+ {surface:'on the left side of the chest',x:54,y:484,pieces:[
   [8,'Lighthouse Stripe Tee',0,0,67,-9],[3,'Moss Ribbed Sock',10,-5,47,16]]},
- {surface:'on the right side of the chest',x:124,y:470,pieces:[
+ {surface:'on the right side of the chest',x:133,y:461,pieces:[
   [12,'Indigo Pleated Skirt',0,0,63,-8],[5,'Navy Pom-Pom Hat',10,-7,47,-4]]},
- {surface:'on the quilt by the headboard',x:277,y:438,pieces:[
+ {surface:'on the quilt by the headboard',x:265,y:472,pieces:[
   [9,'Coral Cardigan',0,0,71,-13],[10,'Pine Cable Sweater',16,7,63,5],[0,'Blue Bay Stripe Sock',3,4,48,-19]]},
- {surface:'on the bed by the pillow',x:364,y:456,pieces:[
+ {surface:'on the bed by the pillow',x:362,y:482,pieces:[
   [17,'Ocean Canvas Tote',0,0,67,10],[6,'Ribbon Straw Hat',9,-5,53,7]]},
- {surface:'on the quilt at the foot of the bed',x:305,y:481,pieces:[
+ {surface:'on the quilt at the foot of the bed',x:294,y:506,pieces:[
   [15,'Blue Lounge Pants',0,0,73,-25],[11,'Sunflower Shirt',13,-1,62,4],[16,'Tan Satchel',-3,6,49,-13]]},
- {surface:'on the floor in front of the chest',x:56,y:604,pieces:[
+ {surface:'on the floor in front of the chest',x:53,y:582,pieces:[
   [1,'Berry Dot Sock',0,0,48,-24],[13,'Crimson Pleated Skirt',17,6,72,17],[9,'Dusty Rose Cardigan',32,-4,68,-12]]},
- {surface:'on the floor left of the bed',x:159,y:578,pieces:[
+ {surface:'on the floor left of the bed',x:158,y:557,pieces:[
   [19,'Ashwood Hanger',0,0,75,-18],[14,'Seabreeze Jeans',12,6,73,13],[2,'Morning Star Sock',-2,5,50,-17]]},
- {surface:'on the far edge of the woven rug',x:264,y:621,pieces:[
+ {surface:'on the far edge of the woven rug',x:247,y:599,pieces:[
   [8,'Indigo Sailor Top',0,0,77,9],[7,'Red Sail Cap',13,-3,55,-10]]},
- {surface:'on the floor past the foot of the bed',x:367,y:636,pieces:[
+ {surface:'on the floor past the foot of the bed',x:362,y:602,pieces:[
   [19,'Beechwood Hanger',0,0,72,14],[18,'Blossom Backpack',3,8,64,6]]},
- {surface:'on the left side of the woven rug',x:82,y:672,pieces:[
+ {surface:'on the left side of the woven rug',x:83,y:643,pieces:[
   [13,'Rose Pleated Skirt',0,0,85,-6],[11,'Almond Shirt',18,-7,75,12]]},
- {surface:'in the center of the woven rug',x:184,y:711,pieces:[
+ {surface:'in the center of the woven rug',x:169,y:676,pieces:[
   [19,'Honeywood Hanger',0,0,89,9],[12,'Chestnut Pleated Skirt',10,4,84,-17],[10,'Forest Knit Sweater',28,-10,78,3]]},
- {surface:'on the right side of the woven rug',x:293,y:684,pieces:[
+ {surface:'on the right side of the woven rug',x:290,y:657,pieces:[
   [4,'Oat Stripe Sock',0,0,53,10],[15,'Sky Blue Lounge Pants',7,8,85,-7],[16,'Moss Satchel',23,-6,63,11]]}
 ];
 
@@ -36,14 +36,12 @@ const categories=['Socks','Hats','Tops','Bottoms','Bags','Hangers'];
 const quotas=[5,3,8,7,4,3];
 const queues=[[2,4],[3,5]];
 const spriteCategories=[0,0,0,0,0,1,1,1,2,2,2,2,3,3,3,3,4,4,4,5];
-const cropTop=148,backgroundHeight=1024;
-const framedY=(y:number)=>210+((y-210)/567*backgroundHeight-cropTop)*567/(backgroundHeight-cropTop);
 const items:Item[]=[];
 const sprites:number[]=[];
 for(const pile of piles){
  let parent:number|null=null;
  pile.pieces.forEach(([sprite,name,dx,dy,width,degrees],depth)=>{
-  const x=pile.x+dx,y=framedY(pile.y+dy),id=items.length;
+  const x=pile.x+dx,y=pile.y+dy,id=items.length;
   const reason=parent===null?('It rests '+pile.surface+'.'):('This covers the '+items[parent].name+', leaving an edge visible.');
   items.push({id,cat:spriteCategories[sprite],name,x,y,width,angle:degrees*Math.PI/180,
    under:parent===null?[]:[parent],station:'bedroom',parent,reason,contactX:x+1,
@@ -65,8 +63,8 @@ export async function createBedroomArt(scale:number){
  room.width=Math.round(420*scale);room.height=Math.round(840*scale);
  const ctx=room.getContext('2d')!;
  ctx.scale(room.width/420,room.height/840);
- ctx.fillStyle='#f9dfb4';ctx.fillRect(0,0,420,840);
- ctx.drawImage(environment.data as CanvasImageSource,0,cropTop,768,backgroundHeight-cropTop,0,210,420,567);
+ ctx.fillStyle='#b4cfc5';ctx.fillRect(0,0,420,840);
+ ctx.drawImage(environment.data as CanvasImageSource,0,210,420,567);
  const seen=new Map<number,number>();
  const props=sprites.map(sprite=>{
   const cell=document.createElement('canvas');cell.width=192;cell.height=160;
@@ -96,9 +94,10 @@ export async function createBedroomArt(scale:number){
   const art=cell.getContext('2d')!;
   const flat=it.cat===0||it.cat===2||it.cat===3||it.cat===5;
   // Looking down onto the chest is shallower than looking down onto the foreground rug.
-  const surfaceScale=it.y<framedY(500)?.61:it.y<framedY(625)?.74:.84;
-  const vertical=it.cat===0?Math.max(.82,surfaceScale):flat?surfaceScale:(sprite===17?.78:.88);
-  art.translate(96,80);art.transform(.99,0,flat?.09:.025,vertical,0,0);
+  const surfaceScale=it.y<516?.56:it.y<622?.61:.67;
+  const vertical=it.cat===0?Math.max(.71,surfaceScale):flat?surfaceScale:(sprite===17?.72:.86);
+  const skew=flat?(it.x<202?-.15:.12):.025;
+  art.translate(96,80);art.transform(.98,0,skew,vertical,0,0);
   art.drawImage(source,-96,-80);
   return cell;
  });
